@@ -7,11 +7,13 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SmithingTemplateItem;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.loading.FMLPaths;
@@ -185,6 +187,10 @@ public class Config {
                 TagKey<Item> targetTag = null;
                 Class<? extends Item> targetClass = null;
                 if (targetType.equals("item") || targetType.equals("tag")) {
+                    if (targetType.equals("tag") && targetValue.equals("minecraft:trim_templates")) {
+                        targetValue = "item_nameplate:trim_templates";
+                        LOGGER.info("Normalized legacy armor trim template nameplate target to {} in {} at index {}", targetValue, rulePath, order);
+                    }
                     Identifier targetId = Identifier.tryParse(targetValue);
                     if (targetId == null) {
                         LOGGER.warn("Skipped nameplate rule at index {} because target.value is not a valid resource location", order);
@@ -261,6 +267,13 @@ public class Config {
                         order++;
                         continue;
                     }
+                    if (componentType == DataComponents.STORED_ENCHANTMENTS) {
+                        if (path.size() > 1 && path.getFirst().equals(new NbtPathPart("levels", null))) {
+                            path = List.copyOf(path.subList(1, path.size()));
+                            LOGGER.info("Normalized legacy stored enchantments nameplate path {} in {} at index {}", source.get("path").getAsString(), rulePath, order);
+                        }
+                        LOGGER.debug("Loaded stored enchantments nameplate text source from {} at index {} with path {}", rulePath, order, path);
+                    }
                 } else if (sourceType.equals("tooltip")) {
                     if (!source.has("index") || !source.get("index").isJsonPrimitive()) {
                         LOGGER.warn("Skipped nameplate rule at index {} because tooltip text_source.index is required", order);
@@ -272,6 +285,12 @@ public class Config {
                         LOGGER.warn("Skipped nameplate rule at index {} because tooltip text_source.index cannot be negative", order);
                         order++;
                         continue;
+                    }
+                    if (tooltipIndex == 1 && (targetClass == SmithingTemplateItem.class
+                            || targetType.equals("tag") && (targetValue.equals("item_nameplate:smithing_templates") || targetValue.equals("item_nameplate:trim_templates")))) {
+                        sourceType = "item_name";
+                        tooltipIndex = null;
+                        LOGGER.info("Normalized legacy smithing template nameplate text source to item_name in {} at index {} for {}", rulePath, order, targetValue);
                     }
                 } else if (!sourceType.equals("item_name")) {
                     LOGGER.warn("Skipped nameplate rule at index {} because text_source.type {} is unsupported", order, sourceType);

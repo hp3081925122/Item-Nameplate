@@ -68,7 +68,7 @@
 {
   "target": {
     "type": "tag",
-    "value": "minecraft:trim_templates"
+    "value": "item_nameplate:trim_templates"
   }
 }
 ```
@@ -181,7 +181,7 @@
   "text_source": {
     "type": "component",
     "component": "minecraft:stored_enchantments",
-    "path": "levels.$keys[0]",
+    "path": "$keys[0]",
     "prepend": "enchantment.",
     "replace": {
       ":": "."
@@ -191,7 +191,9 @@
 }
 ```
 
-组件会先通过自身 Codec 编码成 NBT 树，再读取 `path`。`$keys[非负索引]` 用于取得当前复合对象的第几个键；示例中的 `levels.$keys[0]` 会取得第一条附魔 ID。
+组件会先通过自身 Codec 编码成 NBT 树，再读取 `path`。`$keys[非负索引]` 用于取得当前复合对象的第几个键；26.1.2 的附魔组件直接使用根对象保存附魔，示例中的 `$keys[0]` 会取得第一条附魔 ID。
+
+加载已有的 `minecraft:stored_enchantments` 规则时，会自动移除旧路径开头的 `levels.`，保留用户的其他设置，且不覆盖配置文件。
 
 `component` 支持与 `nbt` 相同的 `prepend`、`text_source.replace`、`split`、`join` 和 `i18n`。组件不存在、组件是瞬态类型、物品没有该组件或路径读取失败时，会回退显示物品原名称。
 
@@ -208,7 +210,7 @@
 }
 ```
 
-锻造模板的第 `0` 行始终是“锻造模板 / Smithing Template”，第 `1` 行才是“下界合金升级”“哨兵盔甲纹饰”等具体名称，因此默认锻造模板规则使用 `index: 1`。
+26.1.2 的原版锻造模板第 `0` 行为“下界合金升级”“哨兵盔甲纹饰”等具体名称，第 `1` 行为通用的“锻造模板 / Smithing Template”，因此默认锻造模板规则直接使用 `item_name`。已有默认模板规则的 `tooltip` 来源且 `index: 1` 会在加载时转换为 `item_name`。
 
 `tooltip` 与 `item_name` 一样，读取后不执行 `text_source` 内的 NBT 专用处理字段；要处理结果请使用根级 `remove_text` 和 `replace`。
 
@@ -412,12 +414,9 @@
   "desc": "所有盔甲纹饰模板",
   "target": {
     "type": "tag",
-    "value": "minecraft:trim_templates"
+    "value": "item_nameplate:trim_templates"
   },
-  "text_source": {
-    "type": "tooltip",
-    "index": 1
-  },
+  "text_source": { "type": "item_name" },
   "remove_text": [" Armor Trim", "盔甲纹饰"],
   "priority": 10
 }

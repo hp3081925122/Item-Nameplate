@@ -64,7 +64,7 @@ For example, a specific smithing-template tag rule can use priority `10`, while 
 {
   "target": {
     "type": "tag",
-    "value": "minecraft:trim_templates"
+    "value": "item_nameplate:trim_templates"
   }
 }
 ```
@@ -171,7 +171,7 @@ Missing paths, out-of-range list indexes, and non-string final values fall back 
   "text_source": {
     "type": "component",
     "component": "minecraft:stored_enchantments",
-    "path": "levels.$keys[0]",
+    "path": "$keys[0]",
     "prepend": "enchantment.",
     "replace": {
       ":": "."
@@ -181,7 +181,9 @@ Missing paths, out-of-range list indexes, and non-string final values fall back 
 }
 ```
 
-The component is encoded into an NBT tree through its own Codec before `path` is evaluated. `$keys[non-negative index]` reads a key from the current compound; `levels.$keys[0]` reads the first enchantment ID.
+The component is encoded into an NBT tree through its own Codec before `path` is evaluated. `$keys[non-negative index]` reads a key from the current compound. In 26.1.2, enchantment components store enchantments directly in the root compound, so `$keys[0]` reads the first enchantment ID.
+
+Existing `minecraft:stored_enchantments` rules automatically have the legacy `levels.` prefix removed when loaded. Other settings are preserved, and the configuration file is not overwritten.
 
 `component` supports the same `prepend`, source-level `replace`, `split`, `join`, and `i18n` operations as `nbt`. Missing or transient components and invalid paths fall back to the original item name.
 
@@ -198,7 +200,7 @@ The component is encoded into an NBT tree through its own Codec before `path` is
 }
 ```
 
-Smithing templates use “Smithing Template” as line `0`; their specific upgrade or trim name is line `1`. Like `item_name`, tooltip sources use root-level processing rather than NBT-only fields.
+In 26.1.2, vanilla smithing templates use their specific upgrade or trim name as line `0`, and “Smithing Template” as line `1`. Default template rules therefore use `item_name` directly. Existing default template rules with a `tooltip` source and `index: 1` are converted to `item_name` when loaded. Like `item_name`, tooltip sources use root-level processing rather than NBT-only fields.
 
 ## NBT and component text operations
 
@@ -390,12 +392,9 @@ For NBT sources, `text_source.replace` runs first, then root `remove_text`, then
   "desc": "All armor trim templates",
   "target": {
     "type": "tag",
-    "value": "minecraft:trim_templates"
+    "value": "item_nameplate:trim_templates"
   },
-  "text_source": {
-    "type": "tooltip",
-    "index": 1
-  },
+  "text_source": { "type": "item_name" },
   "remove_text": [" Armor Trim", "盔甲纹饰"],
   "priority": 10
 }
