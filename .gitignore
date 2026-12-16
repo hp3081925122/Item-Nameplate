@@ -124,3 +124,8 @@ run-data/
 
 # 保留 Gradle Wrapper 启动所需的 JAR 文件。
 !gradle/wrapper/gradle-wrapper.jar
+
+# 迁移过程文档（不推送到远程仓库）
+迁移文档.md
+*迁移文档*.md
+docs/迁移/

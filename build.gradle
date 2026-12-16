@@ -1,15 +1,15 @@
-// 当前文件使用 26.1.2 NeoForge 的开发、构建和运行配置。
+// 当前文件使用 26.2 NeoForge 的开发、构建和运行配置。
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.140'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 version = project.mod_version
 group = project.mod_group_id
 
 base {
-    archivesName = project.mod_id
+    archivesName = "${project.mod_id}-${project.minecraft_version}-neoforge"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -26,6 +26,13 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // 透传本地测试工具的窗口隐藏和自动进档参数，不影响常规启动。
+            if (System.getProperty('selfmcp.window') != null) {
+                systemProperty 'selfmcp.window', System.getProperty('selfmcp.window')
+            }
+            if (System.getProperty('selfmcp.world') != null) {
+                systemProperty 'selfmcp.world', System.getProperty('selfmcp.world')
+            }
         }
 
         server {
@@ -72,7 +79,8 @@ tasks.withType(ProcessResources).configureEach {
     ]
     inputs.properties replaceProperties
     filteringCharset = 'UTF-8'
-    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        filteringCharset = 'UTF-8'
         expand replaceProperties
     }
 }

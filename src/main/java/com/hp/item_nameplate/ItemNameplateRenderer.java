@@ -48,7 +48,7 @@ public class ItemNameplateRenderer implements IItemDecorator {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.options.hideGui || Config.getNameplateRule(stack.getItem()).isEmpty()) {
+        if (minecraft.player == null || (minecraft.gui != null && minecraft.gui.hud.isHidden()) || Config.getNameplateRule(stack.getItem()).isEmpty()) {
             return false;
         }
 
@@ -80,7 +80,7 @@ public class ItemNameplateRenderer implements IItemDecorator {
     }
 
     private static void drawOutlinedText(GuiGraphicsExtractor guiGraphics, Font font, Component line, int x, int y, int color, int outlineColor) {
-        // 使用 26.1.2 的延迟文字提取接口绘制八方向描边和主体文字。
+        // 使用延迟文字提取接口绘制八方向描边和主体文字。
         guiGraphics.text(font, line, x, y - 1, outlineColor, false);
         guiGraphics.text(font, line, x, y + 1, outlineColor, false);
         guiGraphics.text(font, line, x - 1, y, outlineColor, false);

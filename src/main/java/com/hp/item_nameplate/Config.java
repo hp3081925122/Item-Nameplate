@@ -44,21 +44,32 @@ public class Config {
     private static final Path LEGACY_RULES_PATH = FMLPaths.CONFIGDIR.get().resolve("item_nameplate_rules.json");
     private static final Path DEFAULT_RULES_PATH = RULES_DIRECTORY.resolve("minecraft.json");
     private static final String DEFAULT_RULES_RESOURCE_DIRECTORY = "item_nameplate/default_rules/";
-    private static final ModConfigSpec.BooleanValue ENABLED = BUILDER.comment("是否启用物品栏名称牌渲染").define("enabled", true);
-    private static final ModConfigSpec.DoubleValue LABEL_SCALE = BUILDER.comment("槽位内紧凑标签缩放").defineInRange("labelScale", 0.6D, 0.3D, 1.0D);
+    private static final ModConfigSpec.BooleanValue ENABLED = BUILDER.comment("是否启用物品栏名称牌渲染 / Whether to enable item slot nameplate rendering").define("enabled", true);
+    private static final ModConfigSpec.DoubleValue LABEL_SCALE = BUILDER.comment("槽位内紧凑标签缩放 / Compact nameplate text scale inside item slots").defineInRange("labelScale", 0.6D, 0.3D, 1.0D);
 
     static final ModConfigSpec SPEC = BUILDER.build();
 
-    public static boolean enabled;
-    public static double labelScale;
+    public static boolean enabled = true;
+    public static double labelScale = 0.6D;
     private static List<NameplateRule> nameplateRules = List.of();
 
-    static void onLoad(final ModConfigEvent event) {
-        if (event.getConfig().getType() != ModConfig.Type.CLIENT) {
+    // 在客户端配置首次加载时同步配置并读取规则目录。
+    static void onLoad(final ModConfigEvent.Loading event) {
+        syncConfig(event);
+    }
+
+    // 在客户端配置热重载时重新同步配置并刷新规则目录。
+    static void onReload(final ModConfigEvent.Reloading event) {
+        syncConfig(event);
+    }
+
+    // 仅在匹配本模组客户端配置规格时刷新运行时缓存与规则列表。
+    private static void syncConfig(final ModConfigEvent event) {
+        if (event.getConfig().getSpec() != SPEC || event.getConfig().getType() != ModConfig.Type.CLIENT) {
             return;
         }
-        enabled = ENABLED.get();
-        labelScale = LABEL_SCALE.get();
+        enabled = ENABLED.getAsBoolean();
+        labelScale = LABEL_SCALE.getAsDouble();
         loadNameplateRules();
     }
 
